@@ -1,0 +1,87 @@
+# Example Configuration for HASS Dimmer
+# Copy this file to config/configuration.yaml and customize as needed
+
+# Basic Configuration
+esphome:
+  name: light-dimmer
+  friendly_name: Light Dimmer
+
+# Hardware Configuration
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+  level: DEBUG
+  baud_rate: 0  # Disable logging over UART when using USB
+
+# WiFi Configuration
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  
+  # Enable fallback access point
+  ap:
+    ssid: "Light-Dimmer Fallback"
+    password: "C3ktQDAikyiu"
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "5Bt8rXvl5d/L0cs31CyndLgBMo+hemBCC3Qg6UX86jo="
+
+# Enable Over-The-Air updates
+ota:
+  platform: esphome
+  password: "fa12a4e581a7513099d8c5cbf19037e5"
+
+# Web Server Configuration
+web_server:
+  port: 80
+
+# PWM Output Configuration
+output:
+  - platform: ledc
+    pin: GPIO3
+    id: pwm_output
+    frequency: "1220Hz"  # Options: 1220Hz, 2441Hz, 4882Hz
+
+# Light Configuration
+light:
+  - platform: monochromatic
+    name: "Dimmable Light"
+    output: pwm_output
+    id: dimmable_light
+    restore_mode: RESTORE_DEFAULT_OFF
+    effects:
+      - pulse:
+          name: "Fast Pulse"
+          transition_length: 0.5s
+          update_interval: 0.5s
+      - random:
+          name: "Random"
+          transition_length: 4s
+          update_interval: 30s
+
+# Optional: Status LED
+binary_sensor:
+  - platform: status
+    name: "${friendly_name} Status"
+
+# Optional: WiFi Signal Sensor
+sensor:
+  - platform: wifi_signal
+    name: "${friendly_name} WiFi Signal"
+    update_interval: 60s
+
+# Text that will be used to generate the device name
+text_sensor:
+  - platform: version
+    name: "${friendly_name} Version"
+
+# Enable Home Assistant time synchronization
+time:
+  - platform: homeassistant
+    id: homeassistant_time
